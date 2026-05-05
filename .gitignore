@@ -1,0 +1,22 @@
+# Ignore local docs and tooling
+文档/
+.qoder/
+
+# Local environment examples
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build outputs
+**/node_modules/
+**/dist/
+**/target/
+**/.vite/
+
+# IDE and OS files
+**/.idea/
+**/*.iml
+**/.vscode/
+*.log
+.DS_Store
+Thumbs.db

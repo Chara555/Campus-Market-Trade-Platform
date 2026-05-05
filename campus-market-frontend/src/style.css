@@ -1,0 +1,506 @@
+@import "tailwindcss";
+
+/* ========================================
+   Campus Market - 全局样式主题配置
+   ======================================== */
+
+/* --- CSS 变量定义 --- */
+:root {
+  /* 主色调 - 校园绿色系 */
+  --primary-color: #0f6b57;
+  --primary-light: #1a8a6e;
+  --primary-dark: #0b5a49;
+  --primary-gradient: linear-gradient(135deg, #0f6b57 0%, #1a8a6e 50%, #2d9d7c 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #0b5a49 0%, #0f6b57 50%, #1a8a6e 100%);
+
+  /* 辅助色 */
+  --secondary-color: #f3c46d;
+  --accent-color: #e55c3c;
+  --coral: #e55c3c;
+  --gold: #c98d2e;
+  --blue: #2d6cdf;
+
+  /* 状态色 */
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --info-color: #3b82f6;
+
+  /* 中性色 */
+  --ink: #18312d;
+  --text-primary: #1c2a27;
+  --text-secondary: #6d7d78;
+  --text-tertiary: #9ba8a3;
+  --muted: #6d7d78;
+
+  /* 边框与背景 */
+  --line: #d9e3dc;
+  --border-color: #d9e3dc;
+  --border-light: #e8f0eb;
+  --paper: #ffffff;
+  --wash: #f6f8f5;
+  --bg-primary: #ffffff;
+  --bg-secondary: #edf2ee;
+  --bg-tertiary: #f6f8f5;
+  --green-soft: #dff1ea;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(25, 49, 44, 0.05);
+  --shadow: 0 2px 8px rgba(25, 49, 44, 0.08);
+  --shadow-md: 0 4px 12px rgba(25, 49, 44, 0.1);
+  --shadow-lg: 0 8px 24px rgba(25, 49, 44, 0.12);
+  --shadow-xl: 0 12px 32px rgba(25, 49, 44, 0.15);
+  --shadow-2xl: 0 18px 45px rgba(25, 49, 44, 0.18);
+  --shadow-colored: 0 8px 24px rgba(15, 107, 87, 0.25);
+  --shadow-glow: 0 0 20px rgba(15, 107, 87, 0.15);
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* 间距 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 32px;
+  --spacing-xl: 48px;
+  --spacing-2xl: 64px;
+
+  /* 过渡 */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 字体 */
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Monaco, "Cascadia Code", Consolas, monospace;
+}
+
+/* --- 全局基础样式 --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  line-height: 1.6;
+}
+
+body {
+  overflow-x: hidden;
+  min-width: 320px;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* --- 表单元素基础样式 --- */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  min-height: 46px;
+  padding: 11px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+  font-size: 14px;
+  transition: all var(--transition-base);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--primary-light);
+  background: var(--wash);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary-color);
+  background: var(--paper);
+  box-shadow: 0 0 0 4px rgba(15, 107, 87, 0.1), 0 2px 8px rgba(15, 107, 87, 0.08);
+}
+
+input::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+/* --- 按钮样式 --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary {
+  background: var(--primary-gradient);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(15, 107, 87, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--primary-gradient-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(15, 107, 87, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(15, 107, 87, 0.25);
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  background: var(--green-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 107, 87, 0.1);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--wash);
+  color: var(--primary-color);
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.btn-lg {
+  min-height: 52px;
+  padding: 14px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  letter-spacing: 0.02em;
+}
+
+/* --- 卡片样式 --- */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(25, 49, 44, 0.06);
+  transition: all var(--transition-base);
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(25, 49, 44, 0.1);
+  border-color: var(--border-light);
+}
+
+.card-elevated {
+  box-shadow: 0 8px 24px rgba(25, 49, 44, 0.1);
+}
+
+.card-elevated:hover {
+  box-shadow: 0 12px 32px rgba(25, 49, 44, 0.14);
+  transform: translateY(-4px);
+}
+
+/* --- 滚动条美化 --- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
+  border-radius: var(--radius-full);
+  transition: background var(--transition-base);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+}
+
+/* --- 文本选择样式 --- */
+::selection {
+  background-color: rgba(15, 107, 87, 0.2);
+  color: var(--text-primary);
+}
+
+/* --- 链接样式 --- */
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+/* --- 通用工具类 --- */
+.gradient-text {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* --- 动画关键帧 --- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* --- 动画类 --- */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 0.5s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.5s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.5s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* --- Toast 提示 --- */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  max-width: 380px;
+  padding: 16px 24px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #1a3d35 0%, #102621 100%);
+  color: #fff;
+  font-weight: 500;
+  font-size: 14px;
+  box-shadow: 0 12px 32px rgba(16, 38, 33, 0.35);
+  animation: slideInRight 0.3s ease-out;
+  backdrop-filter: blur(8px);
+}
+
+/* --- 响应式断点 --- */
+@media (max-width: 1024px) {
+  :root {
+    --spacing-xl: 40px;
+    --spacing-2xl: 56px;
+  }
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+
+  :root {
+    --spacing-md: 20px;
+    --spacing-lg: 28px;
+    --spacing-xl: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+
+  :root {
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+  }
+}

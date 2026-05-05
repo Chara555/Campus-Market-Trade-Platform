@@ -1,0 +1,185 @@
+CREATE DATABASE IF NOT EXISTS `2023011271` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `2023011271`;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  real_name VARCHAR(64) NOT NULL,
+  phone VARCHAR(20) NOT NULL UNIQUE,
+  email VARCHAR(128),
+  city VARCHAR(64),
+  gender VARCHAR(16),
+  bank_account VARCHAR(16),
+  role VARCHAR(20) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  merchant_level INT DEFAULT NULL,
+  buyer_positive_rate DECIMAL(5,2) DEFAULT 100.00,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS merchant_profiles (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  business_license_image VARCHAR(255) NOT NULL,
+  id_card_image VARCHAR(255) NOT NULL,
+  satisfaction_score DECIMAL(5,2) DEFAULT 100.00,
+  total_turnover DECIMAL(12,2) DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS wallets (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL UNIQUE,
+  balance DECIMAL(12,2) NOT NULL DEFAULT 0,
+  frozen_balance DECIMAL(12,2) NOT NULL DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS points_accounts (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL UNIQUE,
+  points BIGINT NOT NULL DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  merchant_id BIGINT NOT NULL,
+  store_name VARCHAR(128) NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  category VARCHAR(64),
+  original_price DECIMAL(12,2) NOT NULL,
+  discount_price DECIMAL(12,2) NOT NULL,
+  size_desc VARCHAR(64),
+  usage_desc TEXT,
+  negotiable TINYINT(1) NOT NULL DEFAULT 0,
+  quantity INT NOT NULL,
+  condition_level VARCHAR(32) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING_REVIEW',
+  sales_count INT NOT NULL DEFAULT 0,
+  positive_rate DECIMAL(5,2) NOT NULL DEFAULT 100.00,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (merchant_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  product_id BIGINT NOT NULL,
+  image_url VARCHAR(255) NOT NULL,
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE IF NOT EXISTS carts (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL UNIQUE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS cart_items (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  cart_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  quantity INT NOT NULL,
+  FOREIGN KEY (cart_id) REFERENCES carts(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  buyer_id BIGINT NOT NULL,
+  merchant_id BIGINT NOT NULL,
+  total_amount DECIMAL(12,2) NOT NULL,
+  points_deduct_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+  status VARCHAR(30) NOT NULL,
+  ordered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  confirmed_at DATETIME NULL,
+  return_requested_at DATETIME NULL,
+  FOREIGN KEY (buyer_id) REFERENCES users(id),
+  FOREIGN KEY (merchant_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  buyer_id BIGINT NOT NULL,
+  rating INT NOT NULL,
+  content TEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS merchant_service_reviews (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  merchant_id BIGINT NOT NULL,
+  buyer_id BIGINT NOT NULL,
+  rating INT NOT NULL,
+  content TEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS buyer_reviews_by_merchant (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  merchant_id BIGINT NOT NULL,
+  buyer_id BIGINT NOT NULL,
+  rating INT NOT NULL,
+  content TEXT,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS escrow_accounts (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  merchant_id BIGINT NOT NULL,
+  escrow_amount DECIMAL(12,2) NOT NULL,
+  fee_amount DECIMAL(12,2) NOT NULL,
+  release_status VARCHAR(20) NOT NULL DEFAULT 'HOLDING',
+  release_at DATETIME NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  admin_id BIGINT NOT NULL,
+  audit_type VARCHAR(32) NOT NULL,
+  target_id BIGINT NOT NULL,
+  result VARCHAR(32) NOT NULL,
+  comment_text VARCHAR(255),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (admin_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS wallet_transactions (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  type VARCHAR(32) NOT NULL,
+  nature VARCHAR(16) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  description VARCHAR(255) NOT NULL,
+  related_order_id BIGINT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (related_order_id) REFERENCES orders(id)
+);
+
+INSERT INTO users (username,password_hash,real_name,phone,email,city,gender,bank_account,role,status,merchant_level)
+VALUES ('admin','$2a$10$ssdj9.7hZ.ELlorQ9AcquOjbktH9FdnKLUit667EqYXyAs1vH/xxe','管理员','13000000000','admin@campus.local','校园','UNKNOWN','0000000000000000','ADMIN','APPROVED',1)
+ON DUPLICATE KEY UPDATE username=username;
+
